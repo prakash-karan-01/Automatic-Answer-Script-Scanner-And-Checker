@@ -1,0 +1,10 @@
+# Core (needed for the API, preprocessing and baseline scoring)
+flask>=3.0
+opencv-python-headless>=4.9
+numpy>=1.26
+scikit-learn>=1.4
+pymupdf>=1.24        # reads PDF scans
+
+# Optional, switch on later (see README):
+# pytesseract>=0.3   # needs the Tesseract program installed on your computer
+# sentence-transformers>=3.0   # real semantic similarity (downloads a model on first use)

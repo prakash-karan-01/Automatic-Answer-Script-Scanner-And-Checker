@@ -1,0 +1,4 @@
+# Extra packages for OCR_ENGINE=trocr (install after requirements.txt)
+torch>=2.2
+transformers>=4.40
+pillow>=10.0

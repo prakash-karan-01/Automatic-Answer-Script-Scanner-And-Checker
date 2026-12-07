@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Answer Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h9l4 4v14H6z" />
+            <path d="m9.5 13.5 2 2 4-4.5" />
+          </svg>
+        </span>
+        <span>Answer<br>Checker</span>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <button class="nav-btn" data-view="check" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+            <path d="M4 12h16" />
+          </svg>
+          Check scripts
+        </button>
+        <button class="nav-btn" data-view="results">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 20V10M12 20V4M19 20v-7" />
+          </svg>
+          Results
+          <span class="badge" id="review-badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <p class="side-note"><strong>You stay in control.</strong> Any answer the system is unsure about is sent to you
+        for a final check.</p>
+    </aside>
+
+    <main>
+      <!-- View 1: Check scripts -->
+      <section class="view active" id="view-check">
+        <header class="page-head">
+          <h1>Check answer scripts</h1>
+          <p>Upload scanned scripts, add the model answer, and get marks with a confidence level for every answer.</p>
+        </header>
+
+        <div class="check-layout">
+          <form id="check-form" class="stack" novalidate>
+
+            <div class="card">
+              <div class="card-head"><span class="step s1">1</span>
+                <h2>Exam details</h2>
+              </div>
+              <div class="fields">
+                <div class="field">
+                  <label for="subject">Subject</label>
+                  <input id="subject" name="subject" type="text" placeholder="e.g. Data Structures" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="exam">Exam</label>
+                  <input id="exam" name="exam" type="text" placeholder="e.g. Semester 5 internal" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="total">Total marks</label>
+                  <input id="total" name="total" type="number" min="1" max="200" value="">
+                </div>
+                <div class="field">
+                  <label for="qcount">Number of questions</label>
+                  <input id="qcount" name="qcount" type="number" min="1" max="20" value="">
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><span class="step s2">2</span>
+                <h2>Scanned scripts</h2>
+              </div>
+              <label class="dropzone" id="dropzone">
+                <input class="sr-only" id="file-input" type="file"
+                  accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" multiple>
+                <span class="drop-icon" aria-hidden="true">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4M7 9l5-5 5 5" />
+                    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                  </svg>
+                </span>
+                <strong>Drop scanned scripts here, or click to browse</strong>
+                <small>JPG, PNG or PDF, up to 25 MB each</small>
+              </label>
+              <ul class="files" id="file-list" aria-label="Selected scripts"></ul>
+              <button type="button" class="link-btn" id="sample-btn">Try with sample scripts</button>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><span class="step s3">3</span>
+                <h2>Model answer and marking rules</h2>
+              </div>
+              <div class="field">
+                <label for="rubric">Write one line per question</label>
+                <textarea id="rubric" name="rubric" rows="6"
+                  placeholder="Q1: Defines a stack and states LIFO order (10 marks)&#10;Q2: Explains push and pop with an example (10 marks)"></textarea>
+              </div>
+              <div class="field slider-field">
+                <label for="threshold">Send an answer to me when confidence is below <output id="threshold-out"
+                    for="threshold">75%</output></label>
+                <input id="threshold" name="threshold" type="range" min="50" max="95" step="5" value="75">
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <button type="submit" class="btn btn-primary btn-big" id="start-btn">Start checking</button>
+              <p class="form-error" id="form-error" role="alert"></p>
+            </div>
+          </form>
+
+          <aside class="card pipeline" aria-labelledby="pipeline-title">
+            <h2 id="pipeline-title">What happens to each script</h2>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"
+              aria-label="Checking progress"><i id="bar"></i></div>
+            <ol class="stages" id="stages">
+              <li><span class="dot">1</span>
+                <div><strong>Clean up the scan</strong>
+                  <p>Straightens the page and removes shadows and noise.</p>
+                </div>
+              </li>
+              <li><span class="dot">2</span>
+                <div><strong>Split into questions</strong>
+                  <p>Finds where each answer starts and ends.</p>
+                </div>
+              </li>
+              <li><span class="dot">3</span>
+                <div><strong>Read the handwriting</strong>
+                  <p>Turns handwritten answers into text.</p>
+                </div>
+              </li>
+              <li><span class="dot">4</span>
+                <div><strong>Compare with the model answer</strong>
+                  <p>Measures how close the meaning is.</p>
+                </div>
+              </li>
+              <li><span class="dot">5</span>
+                <div><strong>Give marks</strong>
+                  <p>Applies your marking rules to each answer.</p>
+                </div>
+              </li>
+              <li><span class="dot">6</span>
+                <div><strong>Check confidence</strong>
+                  <p>Flags answers that need your review.</p>
+                </div>
+              </li>
+            </ol>
+            <p class="pipeline-status" id="pipeline-status" aria-live="polite">Ready when you are.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- View 2: Results -->
+      <section class="view" id="view-results" hidden>
+        <header class="page-head head-row">
+          <div>
+            <h1>Results</h1>
+            <p id="results-sub">Marks for the latest batch.</p>
+          </div>
+          <button class="btn" id="export-btn" type="button">Download CSV</button>
+        </header>
+
+        <div class="empty card" id="results-empty">
+          <h2>No results yet</h2>
+          <p>Check a batch of scripts and the marks will show up here.</p>
+          <button class="btn btn-primary" type="button" data-view="check">Check scripts</button>
+        </div>
+
+        <div id="results-content" hidden>
+          <div class="tiles" id="tiles"></div>
+
+          <div class="pill-tabs" role="group" aria-label="Filter results">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="review" aria-pressed="false">Needs review</button>
+            <button type="button" data-filter="approved" aria-pressed="false">Ready</button>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Marks</th>
+                    <th>Lowest confidence</th>
+                    <th>Status</th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="results-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Review dialog -->
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dlg-head">
+      <div>
+        <h2 id="review-title"></h2>
+        <p id="review-sub"></p>
+      </div>
+      <button class="btn btn-icon" id="dlg-close" type="button" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="dlg-body" id="review-body"></div>
+    <div class="dlg-foot">
+      <strong id="review-total"></strong>
+      <div class="dlg-actions">
+        <button class="btn" id="dlg-cancel" type="button">Close</button>
+        <button class="btn btn-primary" id="dlg-approve" type="button">Approve marks</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
